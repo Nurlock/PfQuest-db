@@ -307,10 +307,15 @@ def export_pfrb(
         f.write("}\n")
 
     # 5b. Quest item requirements (use-item gating for the quest log)
+    # itemreq_links is optional (only reborn.db carries it); skip when absent.
     stored: dict[int, dict[int, str]] = {}
-    cur = conn.execute("SELECT item_id, target_id, value FROM itemreq_links ORDER BY item_id, target_id")
-    for iid, tid, val in cur.fetchall():
-        stored.setdefault(iid, {})[tid] = val if val is not None else "0"
+    has_itemreq = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='itemreq_links'"
+    ).fetchone() is not None
+    if has_itemreq:
+        cur = conn.execute("SELECT item_id, target_id, value FROM itemreq_links ORDER BY item_id, target_id")
+        for iid, tid, val in cur.fetchall():
+            stored.setdefault(iid, {})[tid] = val if val is not None else "0"
 
     # ponytail: gap-fill only items with NO stored entry (fail-open class);
     # stored spell-id values are never touched. Merge per-target if partial gaps show up.
