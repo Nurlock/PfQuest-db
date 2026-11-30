@@ -504,7 +504,8 @@ def export_all_lod_modules(
     """
     ref_path = Path(ref_dir)
     exported = []
-    for flavor in ("vanilla", "epoch", "tbc", "wotlk"):
+    # epoch is the default build (ships in the main addon); only export overlays.
+    for flavor in ("vanilla", "tbc", "wotlk"):
         db_file = ref_path / f"{flavor}.db"
         if not db_file.exists():
             continue

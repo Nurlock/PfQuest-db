@@ -99,7 +99,7 @@ def test_export_pfrb_lod_module(tmp_path: Path):
 def test_export_all_lod_modules(tmp_path: Path):
     ref_dir = tmp_path / "ref"
     ref_dir.mkdir()
-    for flv in ("vanilla", "epoch", "tbc", "wotlk"):
+    for flv in ("vanilla", "tbc", "wotlk"):
         conn = init_db(ref_dir / f"{flv}.db")
         conn.execute("INSERT INTO zones (id, name) VALUES (1, 'Test Zone')")
         conn.commit()
@@ -107,11 +107,10 @@ def test_export_all_lod_modules(tmp_path: Path):
 
     dest = tmp_path / "addons_all"
     exported = export_all_lod_modules(ref_dir, dest)
-    assert len(exported) == 4
+    assert len(exported) == 3
     names = {p.name for p in exported}
     assert names == {
         "pfQuest-Reborn-vanilla",
-        "pfQuest-Reborn-epoch",
         "pfQuest-Reborn-tbc",
         "pfQuest-Reborn-wotlk",
     }
